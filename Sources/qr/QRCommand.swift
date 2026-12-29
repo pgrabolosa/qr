@@ -14,6 +14,7 @@ struct QRCommand: ParsableCommand {
         and the format is binary, in which case it is saved as ./qr.<ext>.
 
         EXAMPLES:
+          qr -v "Hello"
           qr --format=png --size=500px "https://www.apple.com/"
           echo "hello" | qr -f svg -o hello.svg
           qr -f text "WIFI:T:WPA;S:MyNetwork;P:secret;;"
@@ -37,6 +38,9 @@ struct QRCommand: ParsableCommand {
 
     @Option(name: .shortAndLong, help: ArgumentHelp("Output file, or - for standard output.", valueName: "path"))
     var output: String?
+
+    @Flag(name: .shortAndLong, help: "Show the QR code in a window and wait until it closes.")
+    var view = false
 
     @Option(name: .shortAndLong,
             help: "Minimum error correction level; raised automatically when it doesn't grow the code.")
@@ -86,6 +90,16 @@ struct QRCommand: ParsableCommand {
             }
         } else {
             FileHandle.standardOutput.write(data)
+            // Let downstream commands finish while the window is open.
+            if view { try FileHandle.standardOutput.close() }
+        }
+
+        if view {
+            // SVG and terminal text need an image representation for the window.
+            let imageData = format.isBinary ? data : try renderer.render(as: .png, size: 512)
+            try MainActor.assumeIsolated {
+                try showQRCode(imageData)
+            }
         }
     }
 

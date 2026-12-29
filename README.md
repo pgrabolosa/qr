@@ -93,6 +93,7 @@ The text to encode comes from the arguments. Multiple arguments are joined with 
 | `-f`, `--format <format>` | `png` (default), `jpeg`, `tiff`, `pdf`, `svg`, or `text`. When omitted, the format is taken from the `--output` file extension. |
 | `-s`, `--size <size>` | Width and height, e.g. `500px` (default `512px`). Points for PDF; ignored for `text`. |
 | `-o`, `--output <path>` | Output file, or `-` for standard output. |
+| `-v`, `--view` | Also show the QR code in a window. Close it to exit `qr`. |
 | `-e`, `--ecc <ecc>` | Minimum error correction: `L` (~7%), `M` (~15%, default), `Q` (~25%), `H` (~30%). Raised automatically when that doesn't make the code bigger. |
 | `-m`, `--margin <margin>` | Width of the white border (quiet zone) in modules (default `4`). |
 | `--foreground`, `--fg <color>` | Color of the dark modules (default `black`). See [Colors](#colors). |
@@ -110,6 +111,9 @@ Long options accept their value either after a space or after `=` (`--size 500px
 ### Examples
 
 ```sh
+# Save and display the code in qr’s own window
+qr -v -o hello.png "Hello"
+
 # PNG, 500×500 pixels (saved as ./qr.png when run in a terminal)
 qr --format=png --size=500px "https://www.apple.com/"
 
